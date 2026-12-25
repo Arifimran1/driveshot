@@ -6,7 +6,8 @@ your own Google Drive. There is no DriveShot server.
 | Folder | What it is |
 |---|---|
 | `extension` | Chrome extension |
-| `desktop` | Windows app (Electron). It reuses the recorder, editor and Drive code from `extension` |
+| `windows` | Windows 10 and 11 app, under 1 MB. C# with the WebView2 engine that is part of Windows |
+| `desktop` | Windows 7, 8 and 8.1 app (Electron 22) |
 | `site` | Website with features, downloads, visitor count, feedback and the privacy policy (Vercel) |
 | `store` | Text and pictures for the Chrome Web Store |
 
@@ -32,8 +33,8 @@ Then open **Settings > Secrets and variables > Actions > Secrets** in this repos
 | `DESKTOP_CLIENT_SECRET` | Client secret of the Desktop app client |
 
 Open **Actions > Build > Run workflow**. It tests the app on Windows, builds everything and publishes the
-files that the download page links to. For a new version, first raise `version` in `desktop/package.json`
-and `extension/manifest.json`, so the download counts of older versions are kept.
+files that the download page links to. For a new version, first raise `Version` in `windows/DriveShot.csproj`
+and `version` in `extension/manifest.json`, so the download counts of older versions are kept.
 
 Google ships the desktop "secret" inside every installed app and does not treat it as confidential. It is
 kept out of the code so that copies of this repository do not use it by accident.
@@ -50,4 +51,8 @@ kept out of the code so that copies of this repository do not use it by accident
 ## Work on the code
 
 - **Extension:** open `chrome://extensions`, turn on Developer mode, **Load unpacked**, choose `extension`.
-- **Windows app:** `cd desktop`, `npm install`, `npm start`. Tests: `npm test`.
+- **Windows app:** on Windows, `node desktop/prepare.js windows`, then `dotnet build windows -c Release -o windows/build`.
+  `windows/installer.nsi` makes the installer with NSIS.
+- **Older Windows:** `cd desktop`, `npm install`, `npm start`. Tests: `npm test`.
+
+Both Windows apps take the recorder, editor and Drive code from `extension`, so changes there reach all three.
