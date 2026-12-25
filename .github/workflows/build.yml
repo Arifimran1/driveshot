@@ -17,8 +17,8 @@ jobs:
   extension:
     runs-on: ubuntu-latest
     env:
-      EXTENSION_CLIENT_ID: ${{ vars.EXTENSION_CLIENT_ID }}
-      STORE_CLIENT_ID: ${{ vars.STORE_CLIENT_ID }}
+      EXTENSION_CLIENT_ID: ${{ secrets.EXTENSION_CLIENT_ID }}
+      STORE_CLIENT_ID: ${{ secrets.STORE_CLIENT_ID }}
     steps:
       - uses: actions/checkout@v4
       - name: Pack for GitHub and for the Chrome Web Store
@@ -40,7 +40,7 @@ jobs:
     runs-on: windows-latest
     defaults: { run: { working-directory: desktop } }
     env:
-      DESKTOP_CLIENT_ID: ${{ vars.DESKTOP_CLIENT_ID }}
+      DESKTOP_CLIENT_ID: ${{ secrets.DESKTOP_CLIENT_ID }}
       DESKTOP_CLIENT_SECRET: ${{ secrets.DESKTOP_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@v4

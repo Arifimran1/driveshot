@@ -22,13 +22,14 @@ Everything except Google Drive works without this. In the
    The `key` in `manifest.json` gives the extension this same ID on every computer.
 2. **Desktop app**. It has a client ID and a client secret.
 
-Then open **Settings > Secrets and variables > Actions** in this repository and add:
+Then open **Settings > Secrets and variables > Actions > Secrets** in this repository and add three
+**repository secrets**:
 
-| Kind | Name | Value |
-|---|---|---|
-| Variable | `EXTENSION_CLIENT_ID` | Client ID of the Chrome Extension client |
-| Variable | `DESKTOP_CLIENT_ID` | Client ID of the Desktop app client |
-| Secret | `DESKTOP_CLIENT_SECRET` | Client secret of the Desktop app client |
+| Name | Value |
+|---|---|
+| `EXTENSION_CLIENT_ID` | Client ID of the Chrome Extension client |
+| `DESKTOP_CLIENT_ID` | Client ID of the Desktop app client |
+| `DESKTOP_CLIENT_SECRET` | Client secret of the Desktop app client |
 
 Open **Actions > Build > Run workflow**. It tests the app on Windows, builds everything and publishes the
 files that the download page links to. For a new version, first raise `version` in `desktop/package.json`

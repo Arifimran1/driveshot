@@ -83,4 +83,4 @@ Record the screen or capture an image, and save it to the user's computer or the
 
 ## After the first upload
 
-The store gives the extension its own ID, different from the GitHub version. In Google Cloud, create another **Chrome Extension** client with the store ID. Save its client ID in GitHub as the variable `STORE_CLIENT_ID`, run the build again, and upload the new store zip before you submit it for review.
+The store gives the extension its own ID, different from the GitHub version. In Google Cloud, create another **Chrome Extension** client with the store ID. Save its client ID in GitHub as the repository secret `STORE_CLIENT_ID`, run the build again, and upload the new store zip before you submit it for review.
