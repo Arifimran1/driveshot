@@ -228,10 +228,15 @@ const listen = (page) => page.evaluate(async () => {
   await wait(5000);
   console.log(input({ ITEM: '' }, 'chooser'));
   picture('chooser');
-  const pick = (ITEM, KIND) => { try { return input({ ITEM, KIND }, 'chooser'); } catch (e) { return `not found: ${ITEM}`; } };
+  const pick = (ITEM, KIND) => { try { return input({ ITEM, KIND }, 'chooser'); } catch (e) { return `not found: ${ITEM} ${e.stderr}`; } };
   for (const item of ['^Entire screen$', '^Share with system audio$', '^Share$']) {
-    console.log('CHOOSER', pick(item, 'Button').split('\n').pop());
-    await wait(800);
+    let said = '';
+    for (let n = 0; n < 4 && !said.includes('clicked'); n++) {
+      said = pick(item, 'Button').split('\n').pop();
+      await wait(1000);
+    }
+    console.log('CHOOSER', said);
+    if (!said.includes('clicked')) console.log(input({ ITEM: '' }, 'chooser'), await again.textContent('#info'));
   }
   await until(() => again.evaluate(() => live.videoWidth > 0), 8000);
   check('real chooser shares the screen', true);
