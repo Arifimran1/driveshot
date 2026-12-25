@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Choose what to share</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="desktop.css">
+<body>
+<main>
+  <h1>Entire screen</h1>
+  <div class="tiles" id="screens"></div>
+  <h1>Windows</h1>
+  <div class="tiles" id="windows"></div>
+  <p class="hint">Minimized windows are not listed. Open them first.</p>
+</main>
+<footer class="row">
+  <label class="check" id="sound-row" hidden><input type="checkbox" id="sound" checked> Share computer sound (everyone in the call)</label>
+  <span class="grow"></span>
+  <button id="cancel">Cancel</button>
+  <button class="primary" id="share" disabled>Share</button>
+</footer>
+<script src="picker.js"></script>
+</body>

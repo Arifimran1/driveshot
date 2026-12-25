@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>DriveShot Recorder</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<main>
+  <div id="recovered"></div>
+
+  <section id="setup">
+    <h1>Record a video</h1>
+    <div class="row">
+      <label>Quality <select id="quality">
+        <option value="small">Smaller file: 720p, up to 0.4 GB per hour</option>
+        <option value="balanced" selected>Balanced: 1080p, up to 0.75 GB per hour</option>
+        <option value="best">Best: 1080p, up to 1.7 GB per hour</option>
+      </select></label>
+      <label class="check"><input type="checkbox" id="want-sound" checked> Call or computer sound</label>
+      <label class="check"><input type="checkbox" id="want-mic" checked> My microphone</label>
+    </div>
+    <div class="card" id="tips">
+      <strong>To record everyone's voice in a call</strong>
+      <ul>
+        <li>Google Meet or any call in a browser tab: choose <b>Chrome Tab</b>, pick the call, and turn on <b>Also share tab audio</b>.</li>
+        <li>Zoom, Teams or another app: choose <b>Entire Screen</b> and turn on <b>Also share system audio</b> (Windows, or a recent macOS).</li>
+      </ul>
+      Let people know you are recording.
+    </div>
+    <button class="primary" id="choose">Choose what to record</button>
+  </section>
+
+  <section id="ready" hidden>
+    <h1>Set the frame</h1>
+    <p class="hint">Drag on the picture to record only that part. Drag inside the frame to move it, or its corners to resize it.</p>
+    <div id="picture"><video id="live" muted></video><div id="crop"><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i></div></div>
+    <div id="no-sound" class="card warn" hidden>
+      <strong>No call sound is shared.</strong> Other people's voices will not be recorded.
+      Press "Change source" and turn on the audio switch in Chrome's window.
+    </div>
+    <div class="row">
+      <button class="primary" id="start">Start recording</button>
+      <button id="change">Change source</button>
+      <button id="full">Full frame</button>
+      <button id="back">Cancel</button>
+      <span id="frame-size" class="hint"></span>
+    </div>
+  </section>
+
+  <section id="live-bar" class="row" hidden>
+    <strong id="time">00:00</strong>
+    <button id="pause">Pause</button>
+    <button id="mute" hidden>Mute my mic</button>
+    <button class="danger" id="stop">Stop</button>
+    <span id="size" class="hint"></span>
+  </section>
+  <section id="meters" class="row" hidden>
+    <label id="sound-level" hidden>Call sound <meter max="1"></meter></label>
+    <label id="mic-level" hidden>My mic <meter max="1"></meter></label>
+  </section>
+  <div id="info" role="status"></div>
+
+  <section id="done" hidden>
+    <video id="preview" controls></video>
+    <div id="save-panel"></div>
+    <button id="again">Record another video</button>
+  </section>
+</main>
+<script src="drive.js"></script>
+<script src="save.js"></script>
+<script src="recorder.js"></script>
+</body>

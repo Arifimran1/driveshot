@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Feedback inbox</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="wrap text">
+  <h1>Feedback inbox</h1>
+  <form id="form">
+    <label>Owner key <input type="password" id="key" autocomplete="current-password" required></label>
+    <button class="button">Show feedback</button>
+  </form>
+  <p id="state" role="status"></p>
+  <div id="list"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+$('form').onsubmit = async (e) => {
+  e.preventDefault();
+  $('state').textContent = 'Loading...';
+  const reply = await fetch('/api/feedback', { headers: { Authorization: `Bearer ${$('key').value}` } });
+  if (!reply.ok) return ($('state').textContent = { 401: 'That key is not right.', 429: 'Too many tries. Wait an hour.' }[reply.status] || 'The database is not connected in Vercel yet.');
+  const items = await reply.json();
+  $('state').textContent = items.length ? `${items.length} messages, newest first` : 'No feedback yet.';
+  $('list').replaceChildren(...items.map((item) => {
+    const note = document.createElement('div');
+    note.className = 'note';
+    note.textContent = `${new Date(item.at).toLocaleString()}, ${item.type}, ${item.product}\n${item.message}\n${item.contact ? `Reply to: ${item.contact}\n` : ''}${item.system}`;
+    return note;
+  }));
+};
+</script>
+</body>
+</html>

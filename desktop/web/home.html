@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>DriveShot</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="desktop.css">
+<body>
+<main>
+  <div class="row"><img src="icon.png" width="40" height="40" alt=""><h1>DriveShot</h1></div>
+  <button class="primary big" id="record">Record a video <kbd>Alt+V</kbd></button>
+  <button class="big" id="area">Capture an area <kbd>PrtScn</kbd></button>
+  <button class="big" id="window">Capture a window or full screen</button>
+  <div class="card">
+    <strong>Settings</strong>
+    <label class="check"><input type="checkbox" id="prtsc"> Use PrtScn to capture</label>
+    <p class="hint warn-text" id="prtsc-busy" hidden>Another program is using PrtScn. On Windows 11, open Settings, Accessibility, Keyboard and turn off the Print screen option, then tick this again.</p>
+    <label class="check"><input type="checkbox" id="altv"> Use Alt+V to record</label>
+    <p class="hint warn-text" id="altv-busy" hidden>Another program is using Alt+V.</p>
+    <label class="check"><input type="checkbox" id="startup"> Start DriveShot with Windows</label>
+  </div>
+  <p class="hint">Closing this window keeps DriveShot next to the clock, so the shortcuts work. Version <span id="version"></span>. <a href="https://github.com/Arifimran1/driveshot/issues" target="_blank">Report a problem</a></p>
+</main>
+<script src="home.js"></script>
+</body>

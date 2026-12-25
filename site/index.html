@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriveShot: record calls and screens to your own Google Drive</title>
+<meta name="description" content="Record your screen with everyone's voice, mark up screenshots, and share from your own Google Drive. Free for Chrome and Windows.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="/"><img src="icon.png" width="32" height="32" alt="">DriveShot</a>
+  <nav><a href="#features">Features</a><a href="#download">Download</a><a href="#feedback">Feedback</a></nav>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <h1>Record the call.<br>Keep it in your own Drive.</h1>
+    <p class="lead">DriveShot records your screen with everyone's voice, and captures images you can draw on. Save to your computer, or to your own Google Drive with a link to share. There is no DriveShot server, so nobody else holds your videos.</p>
+    <div class="actions">
+      <a class="button" id="main-download" href="#download">Download DriveShot</a>
+      <a class="plain" href="#features">See what it does</a>
+    </div>
+  </section>
+
+  <section class="wrap" aria-label="Try the recording frame">
+    <div class="stage" id="stage">
+      <div class="call" aria-hidden="true">
+        <div class="slide"><b>Launch plan</b><i style="width:78%"></i><i style="width:64%"></i><i style="width:71%"></i><span class="chart"><u style="height:35%"></u><u style="height:52%"></u><u style="height:48%"></u><u style="height:74%"></u><u style="height:92%"></u></span></div>
+        <div class="person p1"><span></span>Nadia</div>
+        <div class="person p2"><span></span>Tom</div>
+        <div class="person p3"><span></span>You</div>
+      </div>
+      <div class="frame" id="frame" tabindex="0" role="application" aria-label="Recording frame. Drag it, or move it with the arrow keys.">
+        <em id="size"></em><b data-c="nw"></b><b data-c="ne"></b><b data-c="sw"></b><b data-c="se"></b>
+      </div>
+    </div>
+    <p class="caption">Try it: drag the frame or its corners. DriveShot records only what is inside.</p>
+  </section>
+
+  <section class="wrap features" id="features">
+    <h2>What it does</h2>
+    <dl>
+      <div><dt>Records every voice in the call</dt><dd>Your microphone and the other people are recorded together in stereo. You can mute your own mic at any time.</dd></div>
+      <div><dt>Keeps long videos small</dt><dd>One hour at 1080p takes at most about 0.75 GB. Choose a smaller or sharper setting when you need it.</dd></div>
+      <div><dt>Saves where you decide</dt><dd>Pick a Google Drive folder and watch the progress, or save the file to your computer. If the internet drops, the upload carries on from where it stopped.</dd></div>
+      <div><dt>Shares with the right people</dt><dd>Make a link for anyone, for chosen people or Google Groups, for your company, or only for people who can already open the folder. It is copied for you.</dd></div>
+      <div><dt>Marks up screenshots</dt><dd>Add a pen, arrows, boxes, highlights and text. Crop the image, or blur what should stay private.</dd></div>
+      <div><dt>Gets your recording back</dt><dd>Video is written to disk while you record. If the computer or browser crashes, you can open what was saved.</dd></div>
+    </dl>
+
+    <h2>Which one do I need?</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th></th><th>Windows app</th><th>Chrome extension</th></tr></thead>
+      <tbody>
+        <tr><th>Best for</th><td>Zoom, Teams, WhatsApp and any program</td><td>Google Meet and other calls in a Chrome tab</td></tr>
+        <tr><th>Call sound</th><td>Everything the computer plays</td><td>The shared tab, or the whole computer on Windows</td></tr>
+        <tr><th>Screenshot</th><td>Any area of the screen</td><td>The open tab, a window or the screen</td></tr>
+        <tr><th>Shortcuts</th><td>PrtScn and Alt+V, in every program</td><td>Alt+S and Alt+V, while Chrome is open in front</td></tr>
+        <tr><th>Works on</th><td>Windows 11, 10, 8.1, 8 and 7</td><td>Chrome on Windows, Mac and Linux</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="download" id="download">
+    <div class="wrap">
+      <h2>Download</h2>
+      <p class="counts"><span id="counts" hidden></span> <span id="visitors" hidden></span></p>
+      <ul>
+        <li>
+          <div><h3>Windows 10 and 11</h3><p>For 64-bit computers, which is almost all of them.</p></div>
+          <a class="button" data-steps="windows" href="https://github.com/Arifimran1/driveshot/releases/latest/download/DriveShot-Setup.exe">Download for Windows</a>
+        </li>
+        <li>
+          <div><h3>Windows 7, 8 and 8.1</h3><p>Also for 32-bit Windows 10. Uses an older engine that no longer gets updates, so choose the one above if you can.</p></div>
+          <a class="button quiet" data-steps="windows" href="https://github.com/Arifimran1/driveshot/releases/latest/download/DriveShot-Setup-Windows-7-8.exe">Download for older Windows</a>
+        </li>
+        <li>
+          <div><h3>Chrome extension</h3><p>For Chrome 116 or later on a computer.</p></div>
+          <a class="button quiet" data-steps="chrome" href="https://github.com/Arifimran1/driveshot/releases/latest/download/DriveShot-Chrome.zip">Download for Chrome</a>
+        </li>
+      </ul>
+      <p id="started" role="status" hidden></p>
+      <div class="steps">
+        <details id="windows">
+          <summary>How to install on Windows</summary>
+          <ol>
+            <li>Open the downloaded file.</li>
+            <li>If Windows shows "Windows protected your PC", press <b>More info</b>, then <b>Run anyway</b>. It appears because DriveShot is new and does not have a paid certificate. The full code is public on GitHub.</li>
+            <li>DriveShot opens by itself and stays next to the clock.</li>
+          </ol>
+        </details>
+        <details id="chrome">
+          <summary>How to install in Chrome</summary>
+          <ol>
+            <li>Unzip the file into a folder you will keep.</li>
+            <li>Open <code>chrome://extensions</code> and turn on <b>Developer mode</b>.</li>
+            <li>Press <b>Load unpacked</b> and choose the <b>driveshot</b> folder.</li>
+            <li>Press the puzzle icon in Chrome and pin DriveShot.</li>
+          </ol>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap feedback" id="feedback">
+    <div>
+      <h2>Found a problem? Have an idea?</h2>
+      <p>Write it here. It goes only to the developer, and you do not need an account.</p>
+      <p>If you use GitHub, you can also <a href="https://github.com/Arifimran1/driveshot/issues">open an issue</a> and follow the answer there.</p>
+    </div>
+    <form id="form">
+      <fieldset>
+        <legend>This is about</legend>
+        <label><input type="radio" name="type" value="problem" checked> A problem</label>
+        <label><input type="radio" name="type" value="idea"> An idea</label>
+      </fieldset>
+      <label>I use
+        <select name="product"><option>Windows app</option><option>Windows app (7, 8 or 8.1)</option><option>Chrome extension</option><option>Not installed yet</option></select>
+      </label>
+      <label>What happened, or what would you like?
+        <textarea name="message" rows="5" minlength="10" maxlength="3000" required></textarea>
+      </label>
+      <label>Email, if you want an answer
+        <input name="contact" type="email" maxlength="200" autocomplete="email">
+      </label>
+      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="button">Send feedback</button>
+      <p id="sent" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Made by Imran Hossain Arif</span>
+  <a href="privacy.html">Privacy policy</a>
+  <a href="https://github.com/Arifimran1/driveshot">Source code</a>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

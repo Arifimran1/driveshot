@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+<body class="popup">
+  <button class="primary" id="record">Record video <kbd id="key-record"></kbd></button>
+  <button id="tab">Capture this tab <kbd id="key-capture"></kbd></button>
+  <button id="screen">Capture screen or window</button>
+  <label class="check"><input type="checkbox" id="prtsc"> Use the PrtScn key too</label>
+  <p class="hint">Chrome will ask for access to all sites, so the key works on every page. DriveShot reads nothing from them.</p>
+  <div id="msg"></div>
+  <a class="hint" href="https://github.com/Arifimran1/driveshot/issues" target="_blank">Report a problem</a>
+  <script src="shots.js"></script>
+  <script src="popup.js"></script>
+</body>

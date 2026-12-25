@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.arifimran1.driveshot",
+  "electronVersion": "22.3.27",
+  "files": ["app/**", "package.json"],
+  "directories": { "buildResources": "build", "output": "dist-legacy" },
+  "win": { "target": "nsis", "icon": "build/icon.png" },
+  "nsis": { "artifactName": "DriveShot-Setup-Windows-7-8.${ext}", "createDesktopShortcut": true, "deleteAppDataOnUninstall": false }
+}
