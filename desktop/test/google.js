@@ -19,12 +19,11 @@ async function start() {
   await editor.evaluate(() => { const c = document.createElement('canvas'); c.width = 300; c.height = 200; load(c, 300, 200); });
   return { app, editor };
 }
-// Waits until the app is really gone, because only one copy may run at a time.
-async function stop(app) {
-  const gone = new Promise((r) => app.process().once('exit', r));
-  app.process().kill();
-  await gone;
-  await new Promise((r) => setTimeout(r, 2000));
+// On Windows the started process can be a wrapper, so the app is asked to end
+// itself. Only one copy may run at a time, so the next start has to wait.
+async function stop() {
+  fs.writeFileSync(path.join(out, 'end-test'), '');
+  await new Promise((r) => setTimeout(r, 4000));
 }
 const text = (page, id, pattern) => page.waitForFunction(([i, p]) => new RegExp(p).test(document.getElementById(i).textContent), [id, pattern], { timeout: 10000 });
 
@@ -45,7 +44,7 @@ const text = (page, id, pattern) => page.waitForFunction(([i, p]) => new RegExp(
   const file = path.join(out, 'google.bin');
   const stored = fs.existsSync(file) ? fs.readFileSync(file) : null;
   check('sign-in is never stored as plain text', !stored || !stored.includes('REFRESH'), stored ? 'encrypted file' : 'kept in memory only, no encryption on this system');
-  await stop(app);
+  await stop();
 
   if (stored) {
     ({ app, editor } = await start());
@@ -54,7 +53,7 @@ const text = (page, id, pattern) => page.waitForFunction(([i, p]) => new RegExp(
     await editor.click('#disconnect');
     await text(editor, 'status', 'disconnected');
     check('disconnect removes the sign-in', !fs.existsSync(file));
-    await stop(app);
+    await stop();
   }
   console.log(failed ? `${failed} failed` : 'All passed');
   process.exit(failed ? 1 : 0);

@@ -1,7 +1,9 @@
 // Runs the app with a stand-in for Google, used by test/google.js.
 const electron = require('electron');
 const crypto = require('crypto');
+const fs = require('fs');
 const http = require('http');
+const path = require('path');
 
 const state = { files: {}, perms: [], folders: [], tokens: 0, revoked: 0, verifier: null, challenge: null };
 const json = (status, body, headers = {}) => ({ status, headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
@@ -51,8 +53,13 @@ electron.shell.openExternal = async (href) => {
 electron.shell.showItemInFolder = () => {};
 
 electron.app.whenReady().then(() => {
-  const { protocol, ipcMain } = electron;
-  ipcMain.handle('test-state', () => ({ ...state, size: state.files.F?.length, files: undefined }));
+  const { protocol, app } = electron;
+  const end = path.join(app.getPath('userData'), 'end-test');
+  setInterval(() => {
+    if (!fs.existsSync(end)) return;
+    fs.rmSync(end);
+    app.exit();
+  }, 300);
   if (protocol.handle) {
     protocol.handle('https', async (request) => {
       const { status, headers, body } = answer(request.method, request.url, Object.fromEntries(request.headers), Buffer.from(await request.arrayBuffer()));
