@@ -18,7 +18,7 @@ switch ($do) {
     [T.U]::mouse_event(4, 0, 0, 0, $z)
   }
   'press' {
-    # Presses a button of the control bar by its name, the way a screen reader would.
+    # Finds a button of the control bar by its name and clicks it with the mouse.
     Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
     $A = [Windows.Automation.AutomationElement]
     $named = { param($n) New-Object Windows.Automation.PropertyCondition($A::NameProperty, $n) }
@@ -28,7 +28,9 @@ switch ($do) {
     Write-Output "bar $($r.Width) x $($r.Height): $(($bar.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name }) -join ', ')"
     $button = $bar.FindFirst('Descendants', (& $named $env:BUTTON))
     if (-not $button) { Write-Output 'no button'; exit 1 }
-    $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $r = $button.Current.BoundingRectangle
+    [void][T.U]::SetCursorPos($r.X + $r.Width / 2, $r.Y + $r.Height / 2); Start-Sleep -m 200
+    [T.U]::mouse_event(2, 0, 0, 0, $z); Start-Sleep -m 60; [T.U]::mouse_event(4, 0, 0, 0, $z)
   }
   'programs' {
     Get-CimInstance Win32_Process -Filter "Name like 'DriveShot%' or Name like 'msedgewebview2%'" | ForEach-Object { "$($_.Name) $($_.CommandLine)" } | Where-Object { $_ -notmatch '--type=' }

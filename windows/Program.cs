@@ -73,6 +73,7 @@ namespace DriveShot
         public static readonly Icon Icon = LoadIcon();
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
+        readonly System.Windows.Forms.Timer tidy = new System.Windows.Forms.Timer { Interval = 300 };
         readonly NotifyIcon tray = new NotifyIcon();
         readonly Shortcuts shortcuts = new Shortcuts();
         readonly Google google = new Google();
@@ -106,6 +107,7 @@ namespace DriveShot
             tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) { if (recording) OpenRecorder(); else OpenHome(); } };
             tray.Visible = true;
 
+            tidy.Tick += (s, e) => Native.HideSharingBar();
             shortcuts.Capture += () => CaptureArea(false);
             shortcuts.Record += OpenRecorder;
             SetShortcuts();
@@ -146,7 +148,8 @@ namespace DriveShot
         {
             if (recorder != null) { recorder.Front(); return; }
             recorder = new PageWindow(this, "recorder.html", 1160, 840) { HiddenFromVideo = true };
-            recorder.FormClosed += (s, e) => { recorder = null; SetRecording(false); };
+            recorder.FormClosed += (s, e) => { recorder = null; tidy.Stop(); SetRecording(false); };
+            tidy.Start();
             recorder.Show();
         }
 

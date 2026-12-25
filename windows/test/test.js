@@ -138,6 +138,16 @@ async function start(choose = ' --auto-select-desktop-capture-source=Entire') {
   const video = await recorder.evaluate(() => ({ type: recorder.mimeType, name, size: blob.size, seconds: preview.duration, w: preview.videoWidth, h: preview.videoHeight }));
   check('video is a playable MP4', video.name.endsWith('.mp4') && video.seconds > 13 && video.w > 0, JSON.stringify(video));
   sound.kill();
+  // One picture out of the video itself.
+  const frame = await recorder.evaluate(async () => {
+    await new Promise((r) => { preview.onseeked = r; preview.currentTime = 6; });
+    const c = document.createElement('canvas');
+    c.width = 800;
+    c.height = Math.round(800 * preview.videoHeight / preview.videoWidth);
+    c.getContext('2d').drawImage(preview, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.8).split(',')[1];
+  });
+  for (const part of frame.match(/.{1,3000}/g)) console.log(`PICTURE video ${part}`);
   const loud = await recorder.evaluate(async () => {
     const buffer = await new AudioContext().decodeAudioData(await blob.arrayBuffer()).catch(() => null);
     if (!buffer) return -1;

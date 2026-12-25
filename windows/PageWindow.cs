@@ -5,6 +5,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
@@ -17,7 +18,7 @@ namespace DriveShot
     // A window that shows one of DriveShot's own pages.
     sealed class PageWindow : Form
     {
-        const string Host = "driveshot.example"; // never leaves this computer
+        public const string Host = "driveshot.example"; // never leaves this computer
         const string Origin = "https://" + Host + "/";
         static readonly Regex Outside = new Regex(@"^https://((drive|docs)\.google\.com|github\.com/Arifimran1/driveshot)/");
         static Task<CoreWebView2Environment> engine;
@@ -206,6 +207,34 @@ namespace DriveShot
                 ? path : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         }
 
+        // The browser engine adds its own "is sharing your screen" bar, which would be
+        // in the video. DriveShot shows its own bar, so that one is not needed.
+        public static void HideSharingBar()
+        {
+            EnumWindows((window, x) =>
+            {
+                if (!IsWindowVisible(window)) return true;
+                var title = new StringBuilder(300);
+                GetWindowText(window, title, title.Capacity);
+                if (!title.ToString().Contains(PageWindow.Host)) return true;
+                GetWindowThreadProcessId(window, out int id);
+                try
+                {
+                    using (var program = Process.GetProcessById(id))
+                        if (program.ProcessName == "msedgewebview2" && (GetWindowLong(window, -20) & 8) != 0) ShowWindow(window, 0);
+                }
+                catch (ArgumentException) { /* it has just closed */ }
+                return true;
+            }, IntPtr.Zero);
+        }
+
+        delegate bool EachWindow(IntPtr window, IntPtr x);
+        [DllImport("user32.dll")] static extern bool EnumWindows(EachWindow each, IntPtr x);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr window, StringBuilder text, int size);
+        [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr window, out int process);
+        [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr window, int index);
+        [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr window, int how);
         [DllImport("user32.dll")] static extern bool SetWindowDisplayAffinity(IntPtr window, uint affinity);
         [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHGetKnownFolderPath(ref Guid id, uint flags, IntPtr token, out string path);
