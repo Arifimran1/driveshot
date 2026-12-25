@@ -65,8 +65,8 @@ const server = http.createServer((request, response) => {
 });
 
 const errors = [];
-async function start() {
-  const app = spawn(path.join(folder, 'DriveShot.exe'), { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT} --auto-select-desktop-capture-source=Screen` } });
+async function start(choose = ' --auto-select-desktop-capture-source=Entire') {
+  const app = spawn(path.join(folder, 'DriveShot.exe'), { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}${choose}` } });
   app.on('exit', (code) => console.log('     app ended', code));
   const browser = await until(() => chromium.connectOverCDP(`http://127.0.0.1:${PORT}`), 40000);
   const context = browser.contexts()[0];
@@ -203,7 +203,7 @@ async function start() {
   await browser.close().catch(() => {});
   app.kill();
   await wait(4000);
-  ({ app, browser, context, page } = await start());
+  ({ app, browser, context, page } = await start(''));
   await context.route(/googleapis\.com/, answers);
   await (await page('home.html')).evaluate(() => { desktop.call('open', 'record'); });
   const again = await page('recorder.html');
@@ -212,6 +212,14 @@ async function start() {
   await again.evaluate(() => document.getElementById('disconnect').click());
   await until(() => google.revoked && !fs.existsSync(path.join(data, 'google.bin')));
   check('disconnect removes the sign-in', true);
+
+  // The list of screens as people see it.
+  await again.click('#choose');
+  await wait(4000);
+  picture('chooser');
+  input({}, 'escape');
+  await until(async () => /Nothing was chosen/.test(await again.textContent('#info')));
+  check('closing the list of screens is handled', true);
 
   check('no errors in the pages', !errors.length, errors.join(' | '));
   app.kill();

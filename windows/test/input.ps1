@@ -11,6 +11,7 @@ $z = [UIntPtr]::Zero
 switch ($do) {
   'prtsc' { [T.U]::keybd_event(0x2C, 0, 0, $z); [T.U]::keybd_event(0x2C, 0, 2, $z) }
   'altv' { [T.U]::keybd_event(0x12, 0, 0, $z); [T.U]::keybd_event(0x56, 0, 0, $z); [T.U]::keybd_event(0x56, 0, 2, $z); [T.U]::keybd_event(0x12, 0, 2, $z) }
+  'escape' { [T.U]::keybd_event(0x1B, 0, 0, $z); [T.U]::keybd_event(0x1B, 0, 2, $z) }
   'drag' {
     [void][T.U]::SetCursorPos($x1, $y1); Start-Sleep -m 200; [T.U]::mouse_event(2, 0, 0, 0, $z); Start-Sleep -m 100
     for ($i = 1; $i -le 5; $i++) { [void][T.U]::SetCursorPos($x1 + ($x2 - $x1) * $i / 5, $y1 + ($y2 - $y1) * $i / 5); Start-Sleep -m 60 }
