@@ -229,7 +229,7 @@ const listen = (page) => page.evaluate(async () => {
   console.log(input({ ITEM: '' }, 'chooser'));
   picture('chooser');
   const pick = (ITEM, KIND) => { try { return input({ ITEM, KIND }, 'chooser'); } catch (e) { return `not found: ${ITEM} ${e.stderr}`; } };
-  for (const item of ['^Entire screen$', '^Share with system audio$', '^Share$']) {
+  for (const item of ['^Entire screen$', '^Share with system audio$', '^Share( with Audio)?$']) {
     let said = '';
     for (let n = 0; n < 4 && !said.includes('clicked'); n++) {
       said = pick(item, 'Button').split('\n').pop();
