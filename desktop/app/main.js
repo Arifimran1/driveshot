@@ -108,7 +108,7 @@ function setRecording(on) {
   recorder.minimize();
   if (!canHide) return; // on older Windows the bar would show up in the video
   const area = screen.getPrimaryDisplay().workArea;
-  const width = 400, height = 60;
+  const width = 470, height = 60;
   bar = createWindow('bar.html', {
     width, height, minWidth: 0, x: Math.round(area.x + (area.width - width) / 2), y: area.y + area.height - height - 12,
     frame: false, resizable: false, maximizable: false, skipTaskbar: true, alwaysOnTop: true, show: false
