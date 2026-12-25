@@ -69,6 +69,8 @@ async function start(choose = ' --auto-select-desktop-capture-source=Entire') {
   const app = spawn(path.join(folder, 'DriveShot.exe'), { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}${choose}` } });
   app.on('exit', (code) => console.log('     app ended', code));
   const browser = await until(() => chromium.connectOverCDP(`http://127.0.0.1:${PORT}`), 40000);
+  // The test tool takes over downloads. The app must handle them itself.
+  await (await browser.newBrowserCDPSession()).send('Browser.setDownloadBehavior', { behavior: 'default' });
   const context = browser.contexts()[0];
   const watch = (p) => p.on('pageerror', (e) => errors.push(`${p.url()}: ${e.message}`));
   context.pages().forEach(watch);
@@ -160,6 +162,8 @@ async function start(choose = ' --auto-select-desktop-capture-source=Entire') {
   else console.log('SKIP computer sound, none on this machine');
   await recorder.click('#local');
   const saved = path.join(downloads, video.name);
+  await wait(1500);
+  console.log('     status:', await recorder.textContent('#status'), '| newest downloads:', fs.readdirSync(downloads).slice(-4).join(', '));
   await until(() => fs.existsSync(saved) && fs.statSync(saved).size === video.size);
   check('video saved to Downloads', true);
 
