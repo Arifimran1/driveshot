@@ -220,6 +220,8 @@ namespace DriveShot
             {
                 foreach (var key in new[] { "prtsc", "altv", "startup" })
                     if (change.TryGetValue(key, out object value) && value is bool on) settings[key] = on;
+                if (change.ContainsKey("takePrtsc")) { settings["prtsc"] = true; SnippingTool.TakeKey(); }
+                if (!settings["prtsc"]) SnippingTool.GiveBack();
                 SaveSettings();
                 SetShortcuts();
                 using (var run = Registry.CurrentUser.CreateSubKey(RunKey))
@@ -231,6 +233,7 @@ namespace DriveShot
             return new
             {
                 prtsc = settings["prtsc"], altv = settings["altv"], startup = settings["startup"], busy,
+                snipping = settings["prtsc"] && SnippingTool.HasKey,
                 version = typeof(App).Assembly.GetName().Version.ToString(3)
             };
         }

@@ -81,6 +81,11 @@ Section "Uninstall"
   Delete "$INSTDIR\*.*"
   RMDir "$INSTDIR"
   DeleteRegKey HKCU "${KEY}"
+  ; Gives the PrtScn key back to Snipping Tool if DriveShot had taken it.
+  ReadRegDWORD $0 HKCU "Software\DriveShot" "TookPrtScn"
+  StrCmp $0 "1" 0 +2
+  WriteRegDWORD HKCU "Control Panel\Keyboard" "PrintScreenKeyForSnippingEnabled" 1
+  DeleteRegKey HKCU "Software\DriveShot"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "DriveShot"
   MessageBox MB_YESNO|MB_DEFBUTTON2 "Also delete DriveShot's settings, Google sign-in and any video you have not saved?" /SD IDNO IDNO keep
   RMDir /r "$LOCALAPPDATA\DriveShot"

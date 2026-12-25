@@ -168,6 +168,12 @@ async function start(choose = ' --auto-select-desktop-capture-source=Entire') {
   check('video saved to Downloads', true);
 
   // Capture an area with PrtScn and the mouse.
+  if (await home.isVisible('#take')) {
+    await home.click('#take');
+    await until(() => home.isHidden('#take'));
+    check('takes PrtScn from Snipping Tool', true);
+    await wait(1000);
+  }
   input({}, 'prtsc');
   await wait(1500);
   picture('area');
