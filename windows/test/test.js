@@ -229,12 +229,10 @@ const listen = (page) => page.evaluate(async () => {
   console.log(input({ ITEM: '' }, 'chooser'));
   picture('chooser');
   const pick = (ITEM, KIND) => { try { return input({ ITEM, KIND }, 'chooser'); } catch (e) { return `not found: ${ITEM}`; } };
-  console.log('CHOOSER', pick('ntire screen', 'Tab|Button'));
-  await wait(1500);
-  console.log(input({ ITEM: '' }, 'chooser'));
-  console.log('CHOOSER', pick('^(Entire screen|Screen 1)', 'ListItem|Button|Image|Custom|Pane|DataItem|Group'));
-  await wait(800);
-  console.log('CHOOSER', pick('^Share$', 'Button'));
+  for (const item of ['^Entire screen$', '^Share with system audio$', '^Share$']) {
+    console.log('CHOOSER', pick(item, 'Button').split('\n').pop());
+    await wait(800);
+  }
   await until(() => again.evaluate(() => live.videoWidth > 0), 8000);
   check('real chooser shares the screen', true);
   check('real chooser shares the computer sound', !(await again.isVisible('#no-sound')));

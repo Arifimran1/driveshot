@@ -35,6 +35,8 @@ desktop.on('control', (name) => ['pause', 'mute', 'stop'].includes(name) && clic
 // without speakers cannot share its sound.
 const share = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
 navigator.mediaDevices.getDisplayMedia = async (options) => {
+  // The list of screens opens first, because only a full screen can share its sound.
+  if (desktop.windowsPicker) options = { ...options, video: { ...options.video, displaySurface: 'monitor' } };
   try {
     return await share(options);
   } catch (error) {
@@ -56,9 +58,9 @@ const tips = document.getElementById('tips');
 if (tips) {
   tips.innerHTML = `<strong>To record everyone's voice in a call</strong>
     <p>${desktop.windowsPicker
-    ? 'Choose <b>Entire screen</b> and turn on <b>Also share system audio</b>.'
+    ? 'Choose <b>Entire screen</b> and turn on <b>Share with system audio</b>. It is off at first.'
     : 'Keep <b>Call or computer sound</b> on.'} It works with Zoom, Teams, Meet, WhatsApp and any other app, because DriveShot records the sound your computer plays. Close other apps that make sound.</p>
     Let people know you are recording.`;
   document.getElementById('no-sound').innerHTML = `<strong>Computer sound is not being recorded.</strong>
-    Press "Change source" and turn on "${desktop.windowsPicker ? 'Also share system audio' : 'Share computer sound'}". If it stays off, check that speakers or headphones are connected.`;
+    Press "Change source" and turn on "${desktop.windowsPicker ? 'Share with system audio' : 'Share computer sound'}". If it stays off, check that speakers or headphones are connected.`;
 }
