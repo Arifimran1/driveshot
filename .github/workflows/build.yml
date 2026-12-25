@@ -61,6 +61,17 @@ jobs:
         run: node test/smoke.js dist/win-unpacked/DriveShot.exe results/new
       - name: Test the built app for older Windows
         run: node test/smoke.js dist-legacy/win-ia32-unpacked/DriveShot.exe results/old
+      - name: Install both versions, one after the other
+        run: |
+          Get-Process DriveShot -ErrorAction SilentlyContinue | Stop-Process -Force
+          foreach ($setup in 'dist\DriveShot-Setup.exe', 'dist-legacy\DriveShot-Setup-Windows-7-8.exe') {
+            Start-Process $setup '/S' -Wait
+            $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter DriveShot.exe | Select-Object -First 1
+            if (-not $exe) { throw "$setup did not install" }
+            Write-Output "PASS $setup installed to $($exe.DirectoryName)"
+            Start-Process (Get-ChildItem $exe.DirectoryName -Filter 'Uninstall*.exe').FullName '/S' -Wait
+            Start-Sleep 8
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
