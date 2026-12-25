@@ -39,7 +39,7 @@ namespace DriveShot
             BackColor = view.DefaultBackgroundColor;
             AutoScaleMode = AutoScaleMode.None;
             float scale;
-            using (var g = CreateGraphics()) scale = g.DpiX / 96;
+            using (var g = Graphics.FromHwnd(IntPtr.Zero)) scale = g.DpiX / 96;
             var room = Screen.FromPoint(Cursor.Position).WorkingArea;
             ClientSize = new Size(Math.Min((int)(width * scale), room.Width - 40), Math.Min((int)(height * scale), room.Height - 60));
             StartPosition = FormStartPosition.CenterScreen;
@@ -64,7 +64,8 @@ namespace DriveShot
             // Google Drive. Web security is off so that Google's replies can be read.
             // Recording must not slow down while the window is minimized.
             var options = new CoreWebView2EnvironmentOptions("--disable-web-security --disable-background-timer-throttling "
-                + "--disable-renderer-backgrounding --disable-backgrounding-occluded-windows");
+                + "--disable-renderer-backgrounding --disable-backgrounding-occluded-windows "
+                + Environment.GetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS")); // Microsoft's own setting for tests
             return engine = CoreWebView2Environment.CreateAsync(null, Path.Combine(App.Data, "WebView"), options);
         }
 

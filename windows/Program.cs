@@ -126,7 +126,7 @@ namespace DriveShot
         void OpenHome()
         {
             if (home != null) { home.Front(); return; }
-            home = new PageWindow(this, "home.html", 480, 620) { FormBorderStyle = FormBorderStyle.FixedSingle, MaximizeBox = false };
+            home = new PageWindow(this, "home.html", 480, 540) { FormBorderStyle = FormBorderStyle.FixedSingle, MaximizeBox = false };
             home.HideInsteadOfClose = () =>
             {
                 if (quitting) return false;
