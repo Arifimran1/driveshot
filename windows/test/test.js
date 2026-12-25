@@ -23,7 +23,7 @@ async function until(work, ms = 20000) {
 }
 const input = (env, ...args) => execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'input.ps1'), ...args.map(String)],
   { env: { ...process.env, ...env } }).toString().trim();
-const picture = (name) => input({ SHOT: path.join(results, `${name}.png`) }, 'shot');
+const picture = (name) => console.log(`PICTURE ${name} ${input({ SHOT: path.join(results, `${name}.png`) }, 'shot')}`);
 
 // A tone for the "other people in the call".
 function tone() {
@@ -62,6 +62,7 @@ const server = http.createServer((request, response) => {
 const errors = [];
 async function start() {
   const app = spawn(path.join(folder, 'DriveShot.exe'), { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT} --auto-select-desktop-capture-source=Screen` } });
+  app.on('exit', (code) => console.log('     app ended', code));
   const browser = await until(() => chromium.connectOverCDP(`http://127.0.0.1:${PORT}`), 40000);
   const context = browser.contexts()[0];
   const watch = (p) => p.on('pageerror', (e) => errors.push(`${p.url()}: ${e.message}`));

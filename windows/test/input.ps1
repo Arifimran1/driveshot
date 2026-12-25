@@ -35,5 +35,10 @@ switch ($do) {
     $m = New-Object Drawing.Bitmap $b.Width, $b.Height
     [Drawing.Graphics]::FromImage($m).CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size)
     $m.Save($env:SHOT)
+    # A small copy goes into the log, where it can be looked at without a download.
+    $s = New-Object Drawing.Bitmap $m, ([int]($b.Width * 0.75)), ([int]($b.Height * 0.75))
+    $f = New-Object IO.MemoryStream
+    $s.Save($f, [Drawing.Imaging.ImageFormat]::Jpeg)
+    Write-Output ([Convert]::ToBase64String($f.ToArray()))
   }
 }
