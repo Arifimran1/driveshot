@@ -29,6 +29,10 @@ switch ($do) {
     if (-not $button) { Write-Output 'no button'; exit 1 }
     $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
   }
+  'programs' {
+    Get-CimInstance Win32_Process -Filter "Name like 'DriveShot%' or Name like 'msedgewebview2%'" | ForEach-Object { "$($_.Name) $($_.CommandLine)" } | Where-Object { $_ -notmatch '--type=' }
+    Get-Process | Where-Object MainWindowTitle | ForEach-Object { "window: $($_.ProcessName) - $($_.MainWindowTitle)" }
+  }
   'shot' {
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
     $b = [Windows.Forms.SystemInformation]::VirtualScreen

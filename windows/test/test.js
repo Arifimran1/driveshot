@@ -23,7 +23,9 @@ async function until(work, ms = 20000) {
 }
 const input = (env, ...args) => execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'input.ps1'), ...args.map(String)],
   { env: { ...process.env, ...env } }).toString().trim();
-const picture = (name) => console.log(`PICTURE ${name} ${input({ SHOT: path.join(results, `${name}.png`) }, 'shot')}`);
+function picture(name) {
+  try { console.log(`PICTURE ${name} ${input({ SHOT: path.join(results, `${name}.png`) }, 'shot')}`); } catch (e) { console.log(`     no picture: ${e.stderr || e.message}`); }
+}
 
 // A tone for the "other people in the call".
 function tone() {
@@ -212,4 +214,4 @@ async function start() {
   app.kill();
   console.log(failed ? `${failed} failed` : 'All passed');
   process.exit(failed ? 1 : 0);
-})().catch((e) => { try { picture('failed'); } catch { /* no screen */ } console.error('FAIL', e.message, errors.join(' | ')); process.exit(1); });
+})().catch((e) => { picture('failed'); console.log(input({}, 'programs')); console.error('FAIL', e.message, errors.join(' | ')); process.exit(1); });
