@@ -38,6 +38,66 @@ jobs:
 
   windows:
     runs-on: windows-latest
+    env:
+      DESKTOP_CLIENT_ID: ${{ secrets.DESKTOP_CLIENT_ID }}
+      DESKTOP_CLIENT_SECRET: ${{ secrets.DESKTOP_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the app
+        run: |
+          node desktop/prepare.js windows
+          dotnet build windows/DriveShot.csproj -c Release -o windows/build
+          if ($LASTEXITCODE) { exit 1 }
+          Remove-Item windows/build/*.xml, windows/build/*.pdb, windows/build/*Wpf.dll -ErrorAction SilentlyContinue
+          Get-ChildItem windows/build -Recurse -File | Select-Object Length, FullName | Format-Table -AutoSize
+      - name: Build the installer
+        working-directory: windows
+        run: |
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress }
+          $version = ([xml](Get-Content DriveShot.csproj)).Project.PropertyGroup.Version
+          & $nsis /V2 "/DVERSION=$version" installer.nsi
+          if ($LASTEXITCODE) { exit 1 }
+          Write-Output "SIZE $((Get-Item DriveShot-Setup.exe).Length) bytes"
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: windows/DriveShot-Setup.exe }
+
+  # A job of its own, so nothing here can read the Google secrets.
+  try-windows:
+    needs: windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Add a virtual sound card
+        uses: LABSN/sound-ci-helpers@19599c3a177e6420c061a473b5aa63d1bc73c925 # v1.0.6
+        continue-on-error: true
+      - run: npm ci --ignore-scripts
+        working-directory: desktop
+      - uses: actions/download-artifact@v4
+        with: { name: windows, path: setup }
+      - name: Install, use and uninstall
+        run: |
+          $dir = "$env:LOCALAPPDATA\Programs\DriveShot"
+          Start-Process setup\DriveShot-Setup.exe '/S' -Wait
+          if (-not (Test-Path "$dir\DriveShot.exe")) { throw 'Not installed' }
+          $env:NODE_PATH = "$pwd\desktop\node_modules"
+          node windows/test/test.js $dir results
+          $code = $LASTEXITCODE
+          # Installing over a running copy must work too.
+          Start-Process "$dir\DriveShot.exe" '--hidden'; Start-Sleep 3
+          Start-Process setup\DriveShot-Setup.exe '/S' -Wait
+          Start-Process "$dir\Uninstall.exe" '/S' -Wait; Start-Sleep 5
+          if (Test-Path "$dir\DriveShot.exe") { throw 'Not uninstalled' }
+          Write-Output 'PASS reinstalls over a running copy and uninstalls'
+          exit $code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: test-results, path: results/*.png }
+
+  older-windows:
+    runs-on: windows-latest
     defaults: { run: { working-directory: desktop } }
     env:
       DESKTOP_CLIENT_ID: ${{ secrets.DESKTOP_CLIENT_ID }}
@@ -47,20 +107,73 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
-      - run: node node_modules/electron/install.js && node node_modules/electron-win7/install.js
+      - run: node node_modules/electron/install.js
+      - name: Test Google sign-in with a stand-in
+        env: { DESKTOP_CLIENT_ID: test, DESKTOP_CLIENT_SECRET: test }
+        run: |
+          node prepare.js
+          node test/google.js node_modules/electron/dist/electron.exe
+      - run: npm run build
+      - run: node test/smoke.js dist/win-ia32-unpacked/DriveShot.exe results
+      - uses: actions/upload-artifact@v4
+        with: { name: older-windows, path: desktop/dist/DriveShot-Setup-Windows-7-8.exe }
+
+  publish:
+        description: Publish these files on the download page
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  extension:
+    runs-on: ubuntu-latest
+    env:
+      EXTENSION_CLIENT_ID: ${{ secrets.EXTENSION_CLIENT_ID }}
+      STORE_CLIENT_ID: ${{ secrets.STORE_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pack for GitHub and for the Chrome Web Store
+        run: |
+          mkdir -p out github store-build
+          cp -r extension github/driveshot
+          cp -r extension store-build/driveshot
+          fill() { [ -z "$2" ] || { jq --arg id "$2" '.oauth2.client_id = $id' "$1" > m && mv m "$1"; }; }
+          fill github/driveshot/manifest.json "$EXTENSION_CLIENT_ID"
+          # The store gives its own ID and does not accept a key.
+          jq 'del(.key)' store-build/driveshot/manifest.json > m && mv m store-build/driveshot/manifest.json
+          fill store-build/driveshot/manifest.json "$STORE_CLIENT_ID"
+          (cd github && zip -qr ../out/DriveShot-Chrome.zip driveshot)
+          (cd store-build/driveshot && zip -qr ../../out/DriveShot-Chrome-Store.zip .)
+      - uses: actions/upload-artifact@v4
+        with: { name: extension, path: out }
+
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { working-directory: desktop } }
+    env:
+      DESKTOP_CLIENT_ID: ${{ secrets.DESKTOP_CLIENT_ID }}
+      DESKTOP_CLIENT_SECRET: ${{ secrets.DESKTOP_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: node node_modules/electron/install.js && node node_modules/electron/install.js
       - name: Test Google sign-in with a stand-in
         env: { DESKTOP_CLIENT_ID: test, DESKTOP_CLIENT_SECRET: test }
         run: |
           node prepare.js
           node test/google.js node_modules/electron/dist/electron.exe
           if ($LASTEXITCODE) { exit 1 }
-          node test/google.js node_modules/electron-win7/dist/electron.exe
+          node test/google.js node_modules/electron/dist/electron.exe
       - run: npm run build
-      - run: npm run build:legacy
+      - run: npm run build
       - name: Test the built app for Windows 10 and 11
         run: node test/smoke.js dist/win-unpacked/DriveShot.exe results/new
       - name: Test the built app for older Windows
-        run: node test/smoke.js dist-legacy/win-ia32-unpacked/DriveShot.exe results/old
+        run: node test/smoke.js dist/win-ia32-unpacked/DriveShot.exe results/old
       - name: Install both versions, one after the other
         run: |
           Get-Process DriveShot -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -83,21 +196,21 @@ jobs:
           name: windows
           path: |
             desktop/dist/DriveShot-Setup.exe
-            desktop/dist-legacy/DriveShot-Setup-Windows-7-8.exe
+            desktop/dist/DriveShot-Setup-Windows-7-8.exe
 
   publish:
     if: github.event_name == 'workflow_dispatch' && inputs.publish
-    needs: [extension, windows]
+    needs: [extension, windows, try-windows, older-windows]
     runs-on: ubuntu-latest
     permissions: { contents: write }
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { path: files, merge-multiple: true }
+        with: { path: files }
       - name: Publish the release
         run: |
-          tag="v$(jq -r .version desktop/package.json)"
+          tag="v$(grep -oP '(?<=<Version>)[^<]+' windows/DriveShot.csproj)"
           files=$(find files -name '*.exe' -o -name '*.zip')
           gh release view "$tag" >/dev/null 2>&1 ||
             gh release create "$tag" --title "DriveShot $tag" --target "$GITHUB_SHA" --notes "See the download page for how to install."

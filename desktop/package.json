@@ -2,7 +2,7 @@
   "name": "driveshot",
   "productName": "DriveShot",
   "version": "1.0.0",
-  "description": "Record your screen and calls, mark up screenshots, and share from your own Google Drive.",
+  "description": "DriveShot for Windows 7, 8 and 8.1.",
   "author": "Imran Hossain Arif",
   "license": "UNLICENSED",
   "private": true,
@@ -11,20 +11,31 @@
     "prepare-web": "node prepare.js",
     "start": "node prepare.js && electron .",
     "test": "node prepare.js && node test/smoke.js",
-    "build": "node prepare.js && electron-builder --win nsis --x64 --publish never",
-    "build:legacy": "node prepare.js && electron-builder --config builder-legacy.json --win nsis --ia32 --publish never"
+    "build": "node prepare.js && electron-builder --win nsis --ia32 --publish never"
   },
   "build": {
     "appId": "io.github.arifimran1.driveshot",
-    "files": ["app/**", "package.json"],
-    "directories": { "buildResources": "build", "output": "dist" },
-    "win": { "target": "nsis", "icon": "build/icon.png" },
-    "nsis": { "artifactName": "DriveShot-Setup.${ext}", "createDesktopShortcut": true, "deleteAppDataOnUninstall": false }
+    "files": [
+      "app/**",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "artifactName": "DriveShot-Setup-Windows-7-8.${ext}",
+      "createDesktopShortcut": true,
+      "deleteAppDataOnUninstall": false
+    }
   },
   "devDependencies": {
-    "electron": "45.8.2",
+    "electron": "22.3.27",
     "electron-builder": "26.18.0",
-    "electron-win7": "npm:electron@22.3.27",
     "playwright-core": "1.66.1"
   }
 }

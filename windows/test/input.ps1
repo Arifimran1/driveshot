@@ -1,0 +1,39 @@
+# Presses real keys and moves the real mouse, for test.js.
+param([string]$do, [int]$x1, [int]$y1, [int]$x2, [int]$y2)
+Add-Type -Namespace T -Name U -MemberDefinition @'
+[DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
+[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+[DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
+[DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+'@
+[void][T.U]::SetProcessDPIAware()
+$z = [UIntPtr]::Zero
+switch ($do) {
+  'prtsc' { [T.U]::keybd_event(0x2C, 0, 0, $z); [T.U]::keybd_event(0x2C, 0, 2, $z) }
+  'altv' { [T.U]::keybd_event(0x12, 0, 0, $z); [T.U]::keybd_event(0x56, 0, 0, $z); [T.U]::keybd_event(0x56, 0, 2, $z); [T.U]::keybd_event(0x12, 0, 2, $z) }
+  'drag' {
+    [void][T.U]::SetCursorPos($x1, $y1); Start-Sleep -m 200; [T.U]::mouse_event(2, 0, 0, 0, $z); Start-Sleep -m 100
+    for ($i = 1; $i -le 5; $i++) { [void][T.U]::SetCursorPos($x1 + ($x2 - $x1) * $i / 5, $y1 + ($y2 - $y1) * $i / 5); Start-Sleep -m 60 }
+    [T.U]::mouse_event(4, 0, 0, 0, $z)
+  }
+  'press' {
+    # Presses a button of the control bar by its name, the way a screen reader would.
+    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+    $A = [Windows.Automation.AutomationElement]
+    $named = { param($n) New-Object Windows.Automation.PropertyCondition($A::NameProperty, $n) }
+    $bar = $A::RootElement.FindFirst('Children', (& $named 'DriveShot recording'))
+    if (-not $bar) { Write-Output 'no bar'; exit 1 }
+    $r = $bar.Current.BoundingRectangle
+    Write-Output "bar $($r.Width) x $($r.Height): $(($bar.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name }) -join ', ')"
+    $button = $bar.FindFirst('Descendants', (& $named $env:BUTTON))
+    if (-not $button) { Write-Output 'no button'; exit 1 }
+    $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+  }
+  'shot' {
+    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+    $b = [Windows.Forms.SystemInformation]::VirtualScreen
+    $m = New-Object Drawing.Bitmap $b.Width, $b.Height
+    [Drawing.Graphics]::FromImage($m).CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size)
+    $m.Save($env:SHOT)
+  }
+}

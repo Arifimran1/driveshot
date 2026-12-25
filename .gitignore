@@ -4,3 +4,8 @@ dist-legacy/
 desktop/app/web/
 desktop/app/google.json
 *.pem
+windows/build/
+windows/bin/
+windows/obj/
+windows/DriveShot-Setup.exe
+windows/results/

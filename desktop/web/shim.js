@@ -3,7 +3,7 @@
 const click = (id) => document.getElementById(id)?.click();
 let barTimer;
 
-window.chrome = {
+window.chrome = Object.assign(window.chrome || {}, {
   runtime: { getManifest: () => ({ oauth2: { client_id: desktop.googleReady ? 'ready' : 'PASTE_' } }) },
   identity: {
     getAuthToken: ({ interactive }) => desktop.call('google-token', interactive).catch((e) => {
@@ -20,7 +20,7 @@ window.chrome = {
       if (text) barTimer = setInterval(sendBar, 250);
     }
   }
-};
+});
 
 function sendBar() {
   const text = (id) => document.getElementById(id).textContent;
@@ -38,6 +38,9 @@ navigator.mediaDevices.getDisplayMedia = async (options) => {
   try {
     return await share(options);
   } catch (error) {
+    if (error.name === 'NotReadableError' && options.audio && desktop.windowsPicker) {
+      throw new Error('the computer sound is not available. Connect speakers or headphones, or untick "Call or computer sound".');
+    }
     if (error.name === 'NotReadableError' && options.audio) {
       await desktop.call('reuse-source');
       return share({ ...options, audio: false });
@@ -52,8 +55,10 @@ navigator.mediaDevices.getDisplayMedia = async (options) => {
 const tips = document.getElementById('tips');
 if (tips) {
   tips.innerHTML = `<strong>To record everyone's voice in a call</strong>
-    <p>Keep <b>Call or computer sound</b> on. It works with Zoom, Teams, Meet, WhatsApp and any other app, because DriveShot records the sound your computer plays. Close other apps that make sound.</p>
+    <p>${desktop.windowsPicker
+    ? 'Choose <b>Entire screen</b> and turn on <b>Also share system audio</b>.'
+    : 'Keep <b>Call or computer sound</b> on.'} It works with Zoom, Teams, Meet, WhatsApp and any other app, because DriveShot records the sound your computer plays. Close other apps that make sound.</p>
     Let people know you are recording.`;
   document.getElementById('no-sound').innerHTML = `<strong>Computer sound is not being recorded.</strong>
-    Press "Change source" and turn on "Share computer sound". If it stays off, check that speakers or headphones are connected.`;
+    Press "Change source" and turn on "${desktop.windowsPicker ? 'Also share system audio' : 'Share computer sound'}". If it stays off, check that speakers or headphones are connected.`;
 }
