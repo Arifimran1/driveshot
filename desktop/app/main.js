@@ -20,7 +20,7 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }
 ]);
 app.setAppUserModelId('io.github.arifimran1.driveshot');
-if (!app.requestSingleInstanceLock()) app.quit();
+if (!app.requestSingleInstanceLock()) app.exit();
 
 let home, recorder, bar, tray, picker, quitting = false, recording = false, overlays = [], lastSource;
 
