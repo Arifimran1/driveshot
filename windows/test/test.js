@@ -78,6 +78,15 @@ async function start(choose = ' --auto-select-desktop-capture-source=Entire') {
   return { app, browser, context, page: (name) => until(() => context.pages().find((p) => p.url().includes(name) && !p.isClosed())) };
 }
 
+const listen = (page) => page.evaluate(async () => {
+  const buffer = await new AudioContext().decodeAudioData(await blob.arrayBuffer()).catch(() => null);
+  if (!buffer) return { loud: 0 };
+  const data = buffer.getChannelData(0), from = Math.floor(data.length / 3), part = data.slice(from, from + buffer.sampleRate);
+  let crossings = 0;
+  for (let i = 1; i < part.length; i++) if (part[i - 1] < 0 && part[i] >= 0) crossings++;
+  return { loud: Math.max(...part.slice(0, 20000)), hertz: crossings, channels: buffer.numberOfChannels };
+});
+
 (async () => {
   fs.mkdirSync(results, { recursive: true });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -104,9 +113,7 @@ async function start(choose = ' --auto-select-desktop-capture-source=Entire') {
   });
   check('real Google answers and other sites are blocked', real[0] === 401 && real[1] === 401 && typeof real[2] === 'string', JSON.stringify(real));
 
-  // Record with Alt+V and computer sound.
-  const sound = tone();
-  await wait(3000);
+  // Record with Alt+V.
   input({}, 'altv');
   const recorder = await page('recorder.html');
   check('Alt+V opens the recorder', true);
@@ -114,15 +121,7 @@ async function start(choose = ' --auto-select-desktop-capture-source=Entire') {
   await recorder.uncheck('#want-mic');
   await recorder.click('#choose');
   const ready = () => recorder.evaluate(() => live.videoWidth > 0);
-  let withSound = true;
-  await until(ready, 10000).catch(async () => {
-    console.log('     computer sound:', await recorder.textContent('#info'));
-    withSound = false;
-    await recorder.uncheck('#want-sound');
-    await recorder.click('#choose');
-    await until(ready);
-  });
-  if (withSound) withSound = !(await recorder.isVisible('#no-sound'));
+  await until(ready);
   picture('frame');
   await recorder.click('#start');
   await until(() => recorder.evaluate(() => !document.getElementById('live-bar').hidden));
@@ -139,7 +138,6 @@ async function start(choose = ' --auto-select-desktop-capture-source=Entire') {
   await until(() => recorder.evaluate(() => !done.hidden && preview.readyState > 0));
   const video = await recorder.evaluate(() => ({ type: recorder.mimeType, name, size: blob.size, seconds: preview.duration, w: preview.videoWidth, h: preview.videoHeight }));
   check('video is a playable MP4', video.name.endsWith('.mp4') && video.seconds > 13 && video.w > 0, JSON.stringify(video));
-  sound.kill();
   // One picture out of the video itself.
   const frame = await recorder.evaluate(async () => {
     await new Promise((r) => { preview.onseeked = r; preview.currentTime = 6; });
@@ -150,16 +148,6 @@ async function start(choose = ' --auto-select-desktop-capture-source=Entire') {
     return c.toDataURL('image/jpeg', 0.8).split(',')[1];
   });
   for (const part of frame.match(/.{1,3000}/g)) console.log(`PICTURE video ${part}`);
-  const loud = await recorder.evaluate(async () => {
-    const buffer = await new AudioContext().decodeAudioData(await blob.arrayBuffer()).catch(() => null);
-    if (!buffer) return -1;
-    const data = buffer.getChannelData(0), from = Math.floor(data.length / 3), part = data.slice(from, from + buffer.sampleRate);
-    let crossings = 0;
-    for (let i = 1; i < part.length; i++) if (part[i - 1] < 0 && part[i] >= 0) crossings++;
-    return { loud: Math.max(...part.slice(0, 20000)), hertz: crossings };
-  });
-  if (withSound) check('computer sound is in the video', loud.loud > 0.05 && Math.abs(loud.hertz - 500) < 10, JSON.stringify(loud));
-  else console.log('SKIP computer sound, none on this machine');
   await recorder.click('#local');
   const saved = path.join(downloads, video.name);
   await wait(1500);
@@ -233,13 +221,30 @@ async function start(choose = ' --auto-select-desktop-capture-source=Entire') {
   await until(() => google.revoked && !fs.existsSync(path.join(data, 'google.bin')));
   check('disconnect removes the sign-in', true);
 
-  // The list of screens as people see it.
+  // The real list of screens, used with the mouse, with computer sound.
+  const voices = tone();
+  await again.evaluate(() => document.getElementById('want-mic').checked && document.getElementById('want-mic').click());
   await again.click('#choose');
-  await wait(4000);
+  await wait(5000);
+  console.log(input({ ITEM: '' }, 'chooser'));
   picture('chooser');
-  input({}, 'escape');
-  await until(async () => /Nothing was chosen/.test(await again.textContent('#info')));
-  check('closing the list of screens is handled', true);
+  const pick = (ITEM, KIND) => { try { return input({ ITEM, KIND }, 'chooser'); } catch (e) { return `not found: ${ITEM}`; } };
+  console.log('CHOOSER', pick('ntire screen', 'Tab|Button'));
+  await wait(1500);
+  console.log(input({ ITEM: '' }, 'chooser'));
+  console.log('CHOOSER', pick('^(Entire screen|Screen 1)', 'ListItem|Button|Image|Custom|Pane|DataItem|Group'));
+  await wait(800);
+  console.log('CHOOSER', pick('^Share$', 'Button'));
+  await until(() => again.evaluate(() => live.videoWidth > 0), 8000);
+  check('real chooser shares the screen', true);
+  check('real chooser shares the computer sound', !(await again.isVisible('#no-sound')));
+  await again.click('#start');
+  await wait(7000);
+  input({ BUTTON: 'Stop' }, 'press');
+  await until(() => again.evaluate(() => !done.hidden && preview.readyState > 0));
+  voices.kill();
+  const heard = await listen(again);
+  check('computer sound is in the video', heard.loud > 0.05 && Math.abs(heard.hertz - 500) < 10, JSON.stringify(heard));
 
   check('no errors in the pages', !errors.length, errors.join(' | '));
   app.kill();

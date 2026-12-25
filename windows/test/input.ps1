@@ -11,6 +11,31 @@ $z = [UIntPtr]::Zero
 switch ($do) {
   'prtsc' { [T.U]::keybd_event(0x2C, 0, 0, $z); [T.U]::keybd_event(0x2C, 0, 2, $z) }
   'altv' { [T.U]::keybd_event(0x12, 0, 0, $z); [T.U]::keybd_event(0x56, 0, 0, $z); [T.U]::keybd_event(0x56, 0, 2, $z); [T.U]::keybd_event(0x12, 0, 2, $z) }
+  'chooser' {
+    # Lists what the screen chooser offers, or clicks the item named in ITEM.
+    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+    $A = [Windows.Automation.AutomationElement]
+    $all = [Windows.Automation.Condition]::TrueCondition
+    foreach ($w in $A::RootElement.FindAll('Children', $all)) {
+      try { $p = (Get-Process -Id $w.Current.ProcessId).ProcessName } catch { continue }
+      if ($p -notmatch 'webview2|DriveShot') { continue }
+      Write-Output "CHOOSER window $p '$($w.Current.Name)' $($w.Current.BoundingRectangle)"
+      foreach ($e in $w.FindAll('Descendants', $all)) {
+        $c = $e.Current; $r = $c.BoundingRectangle
+        if (-not $c.Name -or $r.Width -lt 1) { continue }
+        $t = $null
+        $state = if ($e.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern, [ref]$t)) { $t.Current.ToggleState } else { '' }
+        if (-not $env:ITEM) { Write-Output "CHOOSER   $($c.ControlType.ProgrammaticName) '$($c.Name)' $state on:$($c.IsEnabled) $([int]$r.X),$([int]$r.Y) $([int]$r.Width)x$([int]$r.Height)" }
+        elseif ($c.Name -match $env:ITEM -and $c.ControlType.ProgrammaticName -match $env:KIND) {
+          Write-Output "clicked '$($c.Name)' $state"
+          [void][T.U]::SetCursorPos($r.X + $r.Width / 2, $r.Y + $r.Height / 2); Start-Sleep -m 200
+          [T.U]::mouse_event(2, 0, 0, 0, $z); Start-Sleep -m 60; [T.U]::mouse_event(4, 0, 0, 0, $z)
+          exit 0
+        }
+      }
+    }
+    if ($env:ITEM) { exit 1 }
+  }
   'escape' { [T.U]::keybd_event(0x1B, 0, 0, $z); [T.U]::keybd_event(0x1B, 0, 2, $z) }
   'drag' {
     [void][T.U]::SetCursorPos($x1, $y1); Start-Sleep -m 200; [T.U]::mouse_event(2, 0, 0, 0, $z); Start-Sleep -m 100
